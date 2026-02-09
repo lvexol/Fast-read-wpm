@@ -316,7 +316,17 @@ textarea:focus {
   border-color: #555;
 }
 
+.controls-row {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 1rem;
+}
 
+#upload-form {
+    display: flex;
+    align-items: center;
+}
 
 button {
   cursor: pointer;

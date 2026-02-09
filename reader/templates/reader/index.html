@@ -55,6 +55,15 @@
                     <textarea id="text-input" placeholder="Paste your text here to begin speed reading..."></textarea>
                     <div class="controls-row">
                         <button id="start-btn">Start Reading</button>
+                        <form id="upload-form">
+                            {% csrf_token %}
+                            <label for="pdf-upload" class="icon-btn">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                                </svg>
+                            </label>
+                            <input type="file" id="pdf-upload" name="pdf_file" accept=".pdf" style="display: none;">
+                        </form>
                     </div>
                 </div>
 

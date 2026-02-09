@@ -27,6 +27,9 @@ class SpeedReader {
         this.bottomPane = document.getElementById('bottom-pane');
         this.paragraphContent = document.getElementById('paragraph-content');
 
+        this.uploadForm = document.getElementById('upload-form');
+        this.pdfUpload = document.getElementById('pdf-upload');
+
         // State
         this.words = [];
         this.currentIndex = 0;
@@ -43,6 +46,7 @@ class SpeedReader {
         this.playPauseBtn.addEventListener('click', () => this.togglePlayPause());
         this.stopBtn.addEventListener('click', () => this.stopReading());
         this.wpmSlider.addEventListener('input', (e) => this.updateWPM(e.target.value));
+        this.pdfUpload.addEventListener('change', () => this.handleFileUpload());
 
         document.getElementById('rewind-btn').addEventListener('click', () => this.rewind());
         document.getElementById('forward-btn').addEventListener('click', () => this.forward());
@@ -66,11 +70,48 @@ class SpeedReader {
         });
     }
 
+    handleFileUpload() {
+        const file = this.pdfUpload.files[0];
+        if (!file) return;
 
+        const formData = new FormData();
+        formData.append('pdf_file', file);
+
+        this.startBtn.disabled = true;
+        this.startBtn.textContent = 'Loading...';
+
+        const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+        fetch('/upload/', {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': csrfToken,
+            },
+            body: formData,
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.text) {
+                this.textInput.value = data.text;
+            } else if (data.error) {
+                alert(`Error: ${data.error}`);
+            }
+        })
+        .catch(error => {
+            console.error('Error uploading file:', error);
+            alert('An error occurred while uploading the file.');
+        })
+        .finally(() => {
+            this.startBtn.disabled = false;
+            this.startBtn.textContent = 'Start Reading';
+            this.uploadForm.reset();
+        });
+    }
 
     startReading() {
         const text = this.textInput.value.trim();
         if (!text) return;
+
 
         // Split text into words
         // Parse Markdown to HTML, then extract text content
